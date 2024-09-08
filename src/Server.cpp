@@ -17,6 +17,8 @@ bool match_pattern(const std::string &input_line, const std::string &pattern) {
     return false;
   }
   else if (pattern[0] == '[' && pattern[pattern.size()-1] == ']') {
+    if (pattern[1] == '^')
+      return input_line.find_first_of(pattern.substr(1, pattern.size()-2)) == std::string::npos;
     return input_line.find_first_of(pattern.substr(1, pattern.size()-2)) != std::string::npos;
   }
   else {
