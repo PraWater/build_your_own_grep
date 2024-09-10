@@ -3,10 +3,13 @@
 #include <string>
 
 bool match(const std::string &input_line, const std::string &pattern) {
-  int i{0}, last = input_line.size(), pbegin{0};
+  int i{0}, last = input_line.size(), pbegin{0}, pend=pattern.length();
   if (pattern[0] == '^') {
     pbegin = 1;
     last = 1;
+  }
+  if (pattern[pattern.size()-1] == '$') {
+    --pend;
   }
   while (i < last) {
     int j = pbegin, x = i++;
@@ -56,8 +59,12 @@ bool match(const std::string &input_line, const std::string &pattern) {
       }
       ++j;
     }
-    if (j == pattern.size()) {
-      return true;
+    if (j == pend) {
+      if (pend == pattern.size())
+        return true;
+      else {
+        return x == input_line.length();
+      }
     }
   }
   return false;
