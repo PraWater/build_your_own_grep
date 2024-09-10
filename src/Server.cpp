@@ -3,9 +3,13 @@
 #include <string>
 
 bool match(const std::string &input_line, const std::string &pattern) {
-  int i = 0;
-  while (i < input_line.size()) {
-    int j = 0, x = i++;
+  int i{0}, last = input_line.size(), pbegin{0};
+  if (pattern[0] == '^') {
+    pbegin = 1;
+    last = 1;
+  }
+  while (i < last) {
+    int j = pbegin, x = i++;
     while (j < pattern.size() && x < input_line.size()) {
       if (pattern[j] == '\\') {
         ++j;
