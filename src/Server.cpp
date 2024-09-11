@@ -22,7 +22,7 @@ bool match(const std::string &input_line, const std::string &pattern,
           if (isdigit(input_line[x]))
             ++x;
           else {
-            if (j < pattern.size() - 1 && pattern[j + 1] == '*') {
+            if (j < pattern.size() - 1 && pattern[j + 1] == '?') {
               ++j;
             } else {
               break;
@@ -32,7 +32,7 @@ bool match(const std::string &input_line, const std::string &pattern,
           if (isalnum(input_line[x]))
             ++x;
           else {
-            if (j < pattern.size() - 1 && pattern[j + 1] == '*') {
+            if (j < pattern.size() - 1 && pattern[j + 1] == '?') {
               ++j;
             } else {
               break;
@@ -42,7 +42,7 @@ bool match(const std::string &input_line, const std::string &pattern,
           throw std::runtime_error("Unhandled pattern " + pattern);
         }
         if (j < pattern.size() - 1 &&
-            (pattern[j + 1] == '+' || pattern[j + 1] == '*')) {
+            (pattern[j + 1] == '+' || pattern[j + 1] == '?')) {
           if (match(input_line, pattern, x, j - 1)) {
             return true;
           } else {
@@ -59,7 +59,7 @@ bool match(const std::string &input_line, const std::string &pattern,
         if (pattern[j] == '^') {
           if (pattern.substr(j + 1, end - j - 1).find(input_line[x]) !=
               std::string::npos) {
-            if (end < pattern.size() - 1 && pattern[end + 1] == '*') {
+            if (end < pattern.size() - 1 && pattern[end + 1] == '?') {
               if (match(input_line, pattern, x, end + 2))
                 return true;
             } else {
@@ -69,7 +69,7 @@ bool match(const std::string &input_line, const std::string &pattern,
         } else {
           if (pattern.substr(j, end - j).find(input_line[x]) ==
               std::string::npos) {
-            if (end < pattern.size() - 1 && pattern[end + 1] == '*') {
+            if (end < pattern.size() - 1 && pattern[end + 1] == '?') {
               if (match(input_line, pattern, x, end + 2))
                 return true;
             } else {
@@ -79,20 +79,20 @@ bool match(const std::string &input_line, const std::string &pattern,
         }
         ++x;
         if (end < pattern.size() - 1 &&
-            (pattern[end + 1] == '+' || pattern[end + 1] == '*')) {
+            (pattern[end + 1] == '+' || pattern[end + 1] == '?')) {
           if (match(input_line, pattern, x, j - 1))
             return true;
         }
         j = end + 1;
       } else {
-        if (pattern[j] == '+' || pattern[j] == '*') {
+        if (pattern[j] == '+' || pattern[j] == '?') {
           if (match(input_line, pattern, x, j - 1)) {
             return true;
           }
           ++j;
         }
         if (pattern[j] != input_line[x]) {
-          if (j < pattern.size() - 1 && pattern[j + 1] == '*') {
+          if (j < pattern.size() - 1 && pattern[j + 1] == '?') {
             ++j;
           } else {
             break;
