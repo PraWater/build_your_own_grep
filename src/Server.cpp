@@ -2,13 +2,15 @@
 #include <iostream>
 #include <string>
 
-bool match(const std::string &input_line, const std::string &pattern) {
-  int i{0}, last = input_line.size(), pbegin{0}, pend=pattern.length();
-  if (pattern[0] == '^') {
+bool match(const std::string &input_line, const std::string &pattern,
+           int index1, int index2) {
+  int i = index1, last = input_line.size(), pbegin = index2,
+      pend = pattern.length();
+  if (i == 0 && pattern[0] == '^') {
     pbegin = 1;
     last = 1;
   }
-  if (pattern[pattern.size()-1] == '$') {
+  if (pattern[pattern.size() - 1] == '$') {
     --pend;
   }
   while (i < last) {
@@ -29,6 +31,13 @@ bool match(const std::string &input_line, const std::string &pattern) {
         } else {
           throw std::runtime_error("Unhandled pattern " + pattern);
         }
+        if (j < pattern.size() - 1 && pattern[j + 1] == '+') {
+          if (match(input_line, pattern, x, j - 1)) {
+            return true;
+          } else {
+            ++j;
+          }
+        }
       } else if (pattern[j] == '[') {
         int end = pattern.find(']', j);
         if (end == -1) {
@@ -37,23 +46,32 @@ bool match(const std::string &input_line, const std::string &pattern) {
         }
         ++j;
         if (pattern[j] == '^') {
-          if (input_line.find_first_of(pattern.substr(j + 1, end - j - 1)) !=
+          if (pattern.substr(j + 1, end - j - 1).find(input_line[x]) !=
               std::string::npos) {
-            return false;
-          } else
-            j = end;
+            break;
+          }
         } else {
-          if (input_line.find_first_of(pattern.substr(j, end - j)) ==
+          if (pattern.substr(j, end - j).find(input_line[x]) ==
               std::string::npos) {
-            return false;
-          } else
-            j = end;
+            break;
+          }
         }
+        ++x;
+        if (end < pattern.size() - 1 && pattern[end+1] == '+') {
+          if (match(input_line, pattern, x, j-1))
+            return true;
+        }
+        j = end + 1;
       } else {
+        if (pattern[j] == '+') {
+          if (match(input_line, pattern, x, j-1)) {
+            return true;
+          }
+          ++j;
+        }
         if (pattern[j] != input_line[x]) {
           break;
-        }
-        else {
+        } else {
           ++x;
         }
       }
@@ -88,7 +106,7 @@ bool match_pattern(const std::string &input_line, const std::string &pattern) {
     return input_line.find_first_of(pattern.substr(1, pattern.size() - 2)) !=
            std::string::npos;
   } else if (pattern.length() > 1) {
-    return match(input_line, pattern);
+    return match(input_line, pattern, 0, 0);
   } else {
     throw std::runtime_error("Unhandled pattern " + pattern);
   }
@@ -98,10 +116,6 @@ int main(int argc, char *argv[]) {
   // Flush after every std::cout / std::cerr
   std::cout << std::unitbuf;
   std::cerr << std::unitbuf;
-
-  // You can use print statements as follows for debugging, they'll be visible
-  // when running tests.
-  std::cout << "Logs from your program will appear here" << std::endl;
 
   if (argc != 3) {
     std::cerr << "Expected two arguments" << std::endl;
@@ -116,7 +130,6 @@ int main(int argc, char *argv[]) {
     return 1;
   }
 
-  // Uncomment this block to pass the first stage
   std::string input_line;
   std::getline(std::cin, input_line);
 
