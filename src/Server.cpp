@@ -84,7 +84,10 @@ bool match(const std::string &input_line, const std::string &pattern,
             return true;
         }
         j = end + 1;
-      } else {
+      } else if (pattern[j] == '.') {
+        ++x;
+      } 
+      else {
         if (pattern[j] == '+' || pattern[j] == '?') {
           if (match(input_line, pattern, x, j - 1)) {
             return true;
