@@ -4,17 +4,16 @@
 
 bool match(const std::string &input_line, const std::string &pattern,
            int index1, int index2) {
-  int i = index1, last = input_line.size(), pbegin = index2,
-      pend = pattern.length();
-  if (i == 0 && pattern[0] == '^') {
-    pbegin = 1;
-    last = 1;
+  int last = input_line.size(), pend = pattern.length();
+  if (pattern[index2] == '^') {
+    ++index2;
+    last = index1 + 1;
   }
-  if (pattern[pattern.size() - 1] == '$') {
+  if (pattern[pend - 1] == '$') {
     --pend;
   }
-  while (i < last) {
-    int j = pbegin, x = i++;
+  while (index1 < last) {
+    int j = index2, x = index1++;
     while (j < pattern.size() && x < input_line.size()) {
       if (pattern[j] == '\\') {
         ++j;
@@ -86,8 +85,7 @@ bool match(const std::string &input_line, const std::string &pattern,
         j = end + 1;
       } else if (pattern[j] == '.') {
         ++x;
-      } 
-      else {
+      } else {
         if (pattern[j] == '+' || pattern[j] == '?') {
           if (match(input_line, pattern, x, j - 1)) {
             return true;
@@ -135,6 +133,20 @@ bool match_pattern(const std::string &input_line, const std::string &pattern) {
     return input_line.find_first_of(pattern.substr(1, pattern.size() - 2)) !=
            std::string::npos;
   } else if (pattern.length() > 1) {
+    if (pattern[0] == '(' && pattern[pattern.length() - 1] == ')') {
+      int x = 1;
+      int y = pattern.find('|');
+      while (y != -1) {
+        if (match(input_line, pattern.substr(x, y - x), 0, 0)) {
+          return true;
+        }
+        x = y + 1;
+        y = pattern.find('|', x);
+      }
+      if (match(input_line, pattern.substr(x, pattern.length() - x - 1), 0, 0)) {
+        return true;
+      }
+    }
     return match(input_line, pattern, 0, 0);
   } else {
     throw std::runtime_error("Unhandled pattern " + pattern);
