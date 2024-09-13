@@ -4,7 +4,7 @@
 
 bool match(const std::string &input_line, const std::string &pattern,
            int index1, int index2) {
-  int last = input_line.size(), pend = pattern.length();
+  int last = input_line.size(), pend = pattern.length(), lastAlternative{-1};
   if (pattern[index2] == '^') {
     ++index2;
     last = index1 + 1;
@@ -85,6 +85,16 @@ bool match(const std::string &input_line, const std::string &pattern,
         j = end + 1;
       } else if (pattern[j] == '.') {
         ++x;
+      } else if (pattern[j] == '(') {
+        lastAlternative = x;
+      } else if (pattern[j] == ')') {
+        lastAlternative = -1;
+      } else if (pattern[j] == '|') {
+        if (lastAlternative == -1)
+          throw std::runtime_error("Alternation error" + pattern);
+        if (match(input_line, pattern, x, pattern.find(')', j) + 1))
+          return true;
+        x = lastAlternative;
       } else {
         if (pattern[j] == '+' || pattern[j] == '?') {
           if (match(input_line, pattern, x, j - 1)) {
@@ -111,6 +121,11 @@ bool match(const std::string &input_line, const std::string &pattern,
         return x == input_line.length();
       }
     }
+    if (x == input_line.length()) {
+      if (j < pattern.size() && pattern[j] == '|' &&
+          pattern.find(')', j) == pattern.size() - 1)
+        return true;
+    }
   }
   return false;
 }
@@ -133,20 +148,6 @@ bool match_pattern(const std::string &input_line, const std::string &pattern) {
     return input_line.find_first_of(pattern.substr(1, pattern.size() - 2)) !=
            std::string::npos;
   } else if (pattern.length() > 1) {
-    if (pattern[0] == '(' && pattern[pattern.length() - 1] == ')') {
-      int x = 1;
-      int y = pattern.find('|');
-      while (y != -1) {
-        if (match(input_line, pattern.substr(x, y - x), 0, 0)) {
-          return true;
-        }
-        x = y + 1;
-        y = pattern.find('|', x);
-      }
-      if (match(input_line, pattern.substr(x, pattern.length() - x - 1), 0, 0)) {
-        return true;
-      }
-    }
     return match(input_line, pattern, 0, 0);
   } else {
     throw std::runtime_error("Unhandled pattern " + pattern);
