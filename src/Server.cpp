@@ -86,8 +86,25 @@ bool match(const std::string &input_line, const std::string &pattern,
         j = end + 1;
       } else if (pattern[j] == '.') {
         ++x;
-      } 
-      else {
+      } else if (pattern[j] == '(') {
+        int firstBreak = pattern.find('|', j);
+        int secondBreak = pattern.find('|', firstBreak + 1);
+        while (secondBreak != -1) {
+          if (match(input_line, pattern, x, firstBreak + 1)) {
+            return true;
+          }
+          firstBreak = secondBreak;
+          secondBreak = pattern.find('|', firstBreak + 1);
+        }
+        if (match(input_line, pattern, x, firstBreak + 1)) {
+          return true;
+        }
+      } else if (pattern[j] == '|') {
+        j = pattern.find(')', j);
+      } else if (pattern[j] == ')') {
+        ++j;
+        continue;
+      } else {
         if (pattern[j] == '+' || pattern[j] == '?') {
           if (match(input_line, pattern, x, j - 1)) {
             return true;
@@ -105,6 +122,12 @@ bool match(const std::string &input_line, const std::string &pattern,
         }
       }
       ++j;
+    }
+    if (x == input_line.length()) {
+      if (j == pend - 1 && pattern[j] == ')')
+        return true;
+      if (pattern[j] == '|' && pattern.find(')', j) == pend-1)
+        return true;
     }
     if (j == pend) {
       if (pend == pattern.size())
